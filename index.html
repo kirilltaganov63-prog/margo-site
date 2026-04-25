@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Марго | Мебель на заказ</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:Arial,sans-serif}
+    .hero{min-height:100vh;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
+    .hero h1{font-size:48px;margin-bottom:20px}
+    .hero span{color:#c4a27a}
+    .btn{background:#c4a27a;color:#fff;border:none;padding:12px 30px;border-radius:30px;cursor:pointer;font-size:18px;margin-top:20px}
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);justify-content:center;align-items:center}
+    .modal.show{display:flex}
+    .modal-box{background:#fff;padding:30px;border-radius:20px;width:90%;max-width:400px;color:#000}
+    .close{float:right;font-size:24px;cursor:pointer}
+    input{width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:8px}
+    .form-message{margin-top:10px;padding:10px;border-radius:8px}
+    .form-message.success{background:#d4edda;color:#155724}
+    .form-message.error{background:#f8d7da;color:#721c24}
+    button:disabled{opacity:0.6}
+  </style>
+</head>
+<body>
+<section class="hero">
+  <div>
+    <h1>Мебель на заказ в <span>Новороссийске</span> и <span>Геленджике</span></h1>
+    <p>Кухни, шкафы-купе и мягкая мебель</p>
+    <button class="btn open-modal">Бесплатный замер</button>
+  </div>
+</section>
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="close" id="close">&times;</button>
+    <h2>Бесплатный замер</h2>
+    <form id="form">
+      <input id="phone" name="phone" type="tel" placeholder="+7 (900) 279-66-29" required>
+      <label><input type="checkbox" required> Согласен</label>
+      <button class="btn" type="submit" style="width:100%;margin-top:15px">Отправить</button>
+      <div id="formMessage" class="form-message"></div>
+    </form>
+  </div>
+</div>
+<script>
+const FORM_ENDPOINT='https://api.telegram.org/bot8607935221:AAFEWWrAKPsTSWq2PAHrAE8pWOaddDznXD4/sendMessage';
+const chatId='1062148525';
+const modal=document.getElementById('modal');
+document.querySelectorAll('.open-modal').forEach(b=>b.onclick=()=>modal.classList.add('show'));
+document.getElementById('close').onclick=()=>modal.classList.remove('show');
+modal.onclick=(e)=>{if(e.target===modal)modal.classList.remove('show')};
+const form=document.getElementById('form'),msg=document.getElementById('formMessage');
+form.onsubmit=async e=>{
+  e.preventDefault();
+  const phone=document.getElementById('phone').value;
+  if(!phone){msg.className='form-message error';msg.textContent='Введите телефон';return;}
+  const btn=form.querySelector('button[type="submit"]');
+  btn.disabled=true;
+  btn.textContent='Отправка...';
+  try{
+    const text = `🪑 НОВАЯ ЗАЯВКА 🪑%0A📞 Телефон: ${phone}%0A📱 Instagram: @sushko_pasha`;
+    const url = `${FORM_ENDPOINT}?chat_id=${chatId}&text=${text}`;
+    const res = await fetch(url);
+    if(res.ok){
+      msg.className='form-message success';
+      msg.textContent='Спасибо! Мы свяжемся с вами.';
+      form.reset();
+    }else throw new Error();
+  }catch(err){
+    msg.className='form-message error';
+    msg.textContent='Ошибка. Позвоните: +7 (900) 279-66-29';
+  }finally{
+    btn.disabled=false;
+    btn.textContent='Отправить';
+  }
+};
+</script>
+</body>
+</html>
